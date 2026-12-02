@@ -1,0 +1,8 @@
+{
+  "$comment": "Partner logos for the cover layout's rail (partners: true). White or knockout art only: they sit on dark slides.",
+  "partners": [
+    { "src": "/assets/dcpl-knockout-logo.png", "alt": "DC Public Library", "width": 117, "height": 96 },
+    { "src": "/assets/superbloom-white.png", "alt": "Superbloom Design", "width": 406, "height": 96 },
+    { "src": "/assets/levy-strategic-design-white.png", "alt": "Levy Strategic Design", "width": 198, "height": 96 }
+  ]
+}

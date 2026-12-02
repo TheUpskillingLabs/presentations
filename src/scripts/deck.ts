@@ -1,10 +1,8 @@
-/* Deck controller for /present.
+/* Deck controller for /<deck>/.
    Input: arrow keys / space / PageUp-PageDown / Home-End, click (left third
    goes back), swipe. F toggles full screen. Windows on the same device stay
    in sync over a BroadcastChannel, so ?notes on a laptop drives the
    audience window. */
-
-import { u } from "../lib/url";
 
 const W = 1920;
 const H = 1080;
@@ -58,7 +56,7 @@ export function initDeck(): void {
     const at = slides.findIndex((s) => Number(s.dataset.n) === fromHash);
     if (at >= 0) i = at;
   }
-  const channel = "BroadcastChannel" in window ? new BroadcastChannel("ag-deck") : null;
+  const channel = "BroadcastChannel" in window ? new BroadcastChannel(`deck:${location.pathname}`) : null;
 
   function show(n: number, broadcast = true): void {
     i = Math.max(0, Math.min(slides.length - 1, n));
@@ -119,7 +117,7 @@ export function initDeck(): void {
 
   document.querySelector<HTMLAnchorElement>("[data-open-audience]")?.addEventListener("click", (e) => {
     e.preventDefault();
-    window.open(u(`/account/present/${short ? "?short" : ""}#${slides[i].dataset.n}`), "ag-audience");
+    window.open(`${location.pathname}${short ? "?short" : ""}#${slides[i].dataset.n}`, `audience:${location.pathname}`);
   });
 
   // Pacing timer (notes view): elapsed time against the talk shape's

@@ -1,0 +1,46 @@
+/* ════ /<deck>/print/ — slides stacked for Save as PDF. On screen: a
+   column of scaled slides under a dark bar. In print: one slide per
+   1920×1080 page, or (with ?notes) a letter page with the slide on top and
+   the speaker notes below. ════ */
+
+html:has(body.print-view), body.print-view { height: auto; overflow: auto; background: var(--ink); }
+body.print-view { user-select: text; -webkit-user-select: text; }
+
+.pv-bar {
+  position: sticky; top: 0; z-index: 3;
+  display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 8px 24px;
+  padding: 16px var(--pad); background: var(--ink); border-bottom: 1px solid var(--rule-d);
+}
+.pv-back { font-size: 14px; font-weight: 600; color: var(--od2); }
+.pv-back:hover { color: var(--od1); }
+.pv-title { font-size: 18px; line-height: 24px; font-weight: 700; letter-spacing: -0.01em; color: var(--od1); }
+.pv-actions { display: flex; gap: 8px; }
+.pv-help { grid-column: 1 / -1; font-size: 13px; line-height: 20px; color: var(--od2); }
+
+.pv-pages { padding: 32px var(--pad) 96px; display: flex; flex-direction: column; gap: 32px; align-items: center; }
+.pv-pages .slides { display: contents; }
+.pv-page { width: min(100%, 1280px); }
+.pv-frame { position: relative; width: 100%; aspect-ratio: 16 / 9; overflow: hidden; border-radius: var(--r); }
+.pv-frame > .slide { opacity: 1; visibility: visible; transform-origin: 0 0; transition: none; }
+.pv-notes { display: grid; grid-template-columns: 48px 1fr; gap: 4px 16px; padding: 16px 4px 0; color: var(--od1); }
+.pv-n { grid-row: span 2; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--teal); }
+.pv-cue { font-weight: 600; }
+.pv-text { color: var(--od2); max-width: 68ch; }
+
+@page { size: 1920px 1080px; margin: 0; }
+@page notes { size: letter portrait; margin: 0.5in; }
+
+@media print {
+  html:has(body.print-view), body.print-view { background: #fff; }
+  .pv-bar { display: none; }
+  .pv-pages { padding: 0; gap: 0; display: block; }
+  .pv-page { width: 1920px; height: 1080px; break-after: page; }
+  .pv-frame { width: 1920px; height: 1080px; aspect-ratio: auto; border-radius: 0; }
+  .slide { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+
+  .with-notes .pv-page { page: notes; width: 7.5in; height: auto; break-after: page; }
+  .with-notes .pv-frame { width: 720px; height: 405px; }
+  .with-notes .pv-notes { color: var(--ink); padding: 24px 0 0; font-size: 12pt; line-height: 18pt; }
+  .with-notes .pv-text { color: var(--charcoal); }
+  .with-notes .pv-n { color: var(--teal-deep); }
+}

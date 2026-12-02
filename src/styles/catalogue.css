@@ -1,0 +1,46 @@
+/* ════ / — the catalogue. Ink head with the lockup, then the decks on
+   paper. One 12-column grid, 4px baseline, generous space doing the
+   grouping. ════ */
+
+.cat { background: var(--paper); }
+.cat-inner { width: 100%; max-width: 1280px; margin: 0 auto; padding: 0 var(--pad); }
+
+.cat-head {
+  position: relative; overflow: hidden; padding: 64px 0 96px; color: var(--od1);
+  background:
+    radial-gradient(80% 90% at 100% 0%, rgba(0, 148, 160, 0.42) 0%, transparent 60%),
+    radial-gradient(60% 80% at 88% 100%, rgba(0, 95, 104, 0.5) 0%, transparent 62%),
+    linear-gradient(200deg, var(--forest) -30%, var(--navy) 40%, var(--ink) 100%);
+}
+.cat-head::before { content: ""; position: absolute; inset: 0; background-image: var(--grain); background-size: 220px; opacity: 0.16; mix-blend-mode: overlay; pointer-events: none; }
+.cat-head .cat-inner { position: relative; }
+.cat-logo { height: 40px; width: auto; display: block; }
+.cat-title { margin-top: 96px; font-weight: 700; font-size: 48px; line-height: 52px; letter-spacing: -0.034em; }
+.cat-lede { margin-top: 16px; font-size: 20px; line-height: 32px; color: var(--od2); max-width: 30em; }
+
+.cat-list { list-style: none; padding: 0; margin: 0; }
+.cat-item {
+  display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 24px; row-gap: 20px;
+  padding: 40px 0; border-bottom: 1px solid var(--rule);
+}
+.cat-item:first-child { padding-top: 64px; }
+.cat-text { grid-column: 1 / -1; }
+.cat-actions { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 8px; align-content: start; }
+.cat-name { font-weight: 700; font-size: 26px; line-height: 32px; letter-spacing: -0.02em; }
+.cat-name a:hover { color: var(--teal-deep); }
+.cat-desc { margin-top: 8px; font-size: 16px; line-height: 24px; color: var(--charcoal); max-width: 34em; }
+.cat-meta { margin-top: 12px; display: flex; flex-wrap: wrap; gap: 4px 0; font-size: 13px; line-height: 20px; color: var(--meta); }
+.cat-meta span + span::before { content: "·"; margin: 0 8px; color: var(--meta-soft); }
+.cat-draft { color: var(--red); font-weight: 600; }
+
+@media (min-width: 900px) {
+  .cat-text { grid-column: 1 / span 7; }
+  .cat-actions { grid-column: 8 / -1; justify-content: flex-end; }
+}
+
+.cat-how { padding: 64px 0 96px; max-width: 34em; }
+.cat-how-title { font-weight: 600; font-size: 20px; line-height: 28px; letter-spacing: -0.016em; }
+.cat-how-text { margin-top: 8px; color: var(--charcoal); }
+.cat-how-link { display: inline-block; margin-top: 16px; font-weight: 600; color: var(--teal-deep); }
+
+.cat-foot { background: var(--ink); color: var(--od2); padding: 32px 0; font-size: 13px; line-height: 20px; }

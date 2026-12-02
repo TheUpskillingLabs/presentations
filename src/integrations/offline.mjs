@@ -1,10 +1,9 @@
-// Writes dist/sw.js after the build with a precache list of the account's
-// pages (the ambassador guide, its steps, the deck, the apply flow) and the
-// styles, scripts, fonts and small images they load, so an ambassador's guide
-// and deck work on a phone in a room after the first visit. The public site
-// isn't precached: it's big, and it's cached as you use it. The cache name
-// carries a hash of the file list + build time, so each deploy replaces the
-// previous cache cleanly.
+// Writes dist/sw.js after the build with a precache list of the catalogue,
+// every slide deck's presenter page, and the styles, scripts, fonts and
+// small images they load, so a deck opened once works in a room with bad
+// Wi-Fi. Print views and standalone decks are cached as they're used. The
+// cache name carries a hash of the file list + build time, so each deploy
+// replaces the previous cache cleanly.
 import { readdir, readFile, writeFile, stat } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
@@ -20,8 +19,8 @@ async function walk(dir) {
   return out;
 }
 
-// The pages to precache: everything inside the account except the coordinator's unlisted invite page.
-const PAGE = /^account\/(?!invite\/).*index\.html$/;
+// The pages to precache: the catalogue and each deck's presenter page (not print views or public/ pages).
+const PAGE = /^(index\.html|(?!retreat\/)[a-z0-9-]+\/index\.html)$/;
 // Only the latin subset of the font is precached; other subsets load on demand.
 const FONT_OK = /geologica-latin-wght-normal/;
 // What a page loads, as far as its markup says: styles, scripts, images, the icons and the manifest.
@@ -30,7 +29,7 @@ const REF = /(?:href|src|srcset|data-pin3d|data-art)="([^"]+)"/g;
 export default function offline() {
   let base = "";
   return {
-    name: "ambassador-guide-offline",
+    name: "presentations-offline",
     hooks: {
       "astro:config:done": ({ config }) => {
         base = config.base.replace(/\/+$/, "");
@@ -63,7 +62,7 @@ export default function offline() {
         const hash = createHash("sha256").update(list.join("\n") + Date.now()).digest("hex").slice(0, 10);
         const template = await readFile(new URL("../../scripts/sw-template.js", import.meta.url), "utf8");
         const sw = template
-          .replace("__CACHE_NAME__", `guide-${hash}`)
+          .replace("__CACHE_NAME__", `decks-${hash}`)
           .replace("__PRECACHE__", JSON.stringify(list, null, 0))
           .replace("__BASE__", base);
         await writeFile(path.join(root, "sw.js"), sw);
@@ -73,7 +72,7 @@ export default function offline() {
           const f = rel.endsWith("/") ? rel + "index.html" : rel;
           bytes += (await stat(path.join(root, f))).size;
         }
-        logger.info(`sw.js: precaching ${list.length} files (${Math.round(bytes / 1024)} KB) for ${pages.length} account pages`);
+        logger.info(`sw.js: precaching ${list.length} files (${Math.round(bytes / 1024)} KB) for ${pages.length} pages`);
       },
     },
   };
