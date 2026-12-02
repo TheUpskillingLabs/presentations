@@ -1,5 +1,5 @@
 {
-  "$comment": "The only moving data in v1. The deck (slides 5 and 6), Home and the refreshers read the next upcoming session from here. Times are local to the location; tz is an IANA zone. Past sessions are ignored automatically. [PLACEHOLDER] dates and places.",
+  "$comment": "Upcoming sessions. The session layout and the qr layout's next-session line read the next future session from here, in the browser, so a deck never shows a date that has passed. Times are local to the venue; tz is an IANA zone. [PLACEHOLDER] dates and places.",
   "sessions": [
     {
       "date": "2026-09-10",

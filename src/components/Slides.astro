@@ -1,88 +1,70 @@
 ---
+/* Renders a deck's slides at 1920×1080. Used by the presenter (/<deck>/)
+   and the print view (/<deck>/print/). Brand rules carried from the first
+   deck: Geologica only, flush left, teal eyebrows on dark and teal-deep on
+   paper, the white lockup on ink and navy only (bottom-left), never on a
+   paper slide, the QR on paper. */
 import { u } from "../lib/url";
-/* The boilerplate deck — six 1920×1080 slides mirroring the Room talk
-   shape. Copy comes from content/site/deck.json; slides 5 and 6 are filled
-   in the browser from data/schedule.json (next session) and get a QR code
-   generated client-side. Brand rules: Geologica only, flush left, teal
-   eyebrows on dark / teal-deep on paper, white lockup on dark slides only
-   (bottom-left), paper slides carry no logo, QR slide on paper. */
-import deck from "../../content/site/deck.json";
-import ladder from "../../content/site/ladder.json";
 import { t } from "../lib/i18n";
-const slides = deck.slides;
+import type { Slide } from "../lib/decks";
+import partners from "../../data/partners.json";
+
+interface Props { slides: Slide[]; placeholder?: boolean; first?: boolean }
+const { slides, placeholder = false, first = true } = Astro.props;
+const dark = (bg: string) => bg !== "paper";
+const src = (s: string) => (/^https?:/.test(s) ? s : u(s));
 ---
 <div class="slides" data-slides>
-  {slides.map((s) => (
+  {slides.map((s, i) => (
     <section
-      class:list={["slide", `bg-${s.bg}`, { grain: s.bg === "cover", current: s.n === 1 }]}
+      class:list={["slide", `L-${s.layout}`, `bg-${s.bg}`, { current: first && i === 0 }]}
       data-n={s.n}
-      data-key={s.key}
       data-cue={s.cue}
       data-notes={s.notes}
       data-seconds={s.seconds}
       aria-roledescription="slide"
       aria-label={`${t("present.slide")} ${s.n}`}
     >
-      {deck.placeholder && <span class="sl-ph">{t("present.placeholder")}</span>}
-
-      {s.key === "question" && (
-        <>
-        <div class="sl-body">
-          <p class="sl-eyebrow">{s.eyebrow}</p>
-          <h2 class="sl-question">{deck.openingQuestion}</h2>
-        </div>
-        <div class="sl-rail">
-          {deck.partners.map((p) => <img src={u(p.src)} alt={p.alt} width={p.width} height={p.height} class="sl-partner" />)}
-        </div>
-        </>
+      {s.layout === "image" && (
+        <div class="sl-photo" role={s.alt ? "img" : undefined} aria-label={s.alt || undefined} style={`background-image:url(${src(s.image)})`}></div>
+      )}
+      {s.layout === "split" && (
+        <div class="sl-side" role={s.alt ? "img" : undefined} aria-label={s.alt || undefined} style={`background-image:url(${src(s.image)})`}></div>
       )}
 
-      {s.key === "story" && (
-        <div class="sl-photo" role="img" aria-label={deck.photo.alt} style={`background-image:url(${u(deck.photo.src)})`}></div>
-      )}
+      {placeholder && <span class="sl-ph">{t("present.placeholder")}</span>}
 
-      {s.key === "what" && (
-        <div class="sl-body">
-          <p class="sl-eyebrow">{s.eyebrow}</p>
-          <h2 class="sl-sentence">{deck.oneSentence}</h2>
-          <ol class="sl-ladder">
-            {ladder.rungs.map((r, i) => (
-              <li><span class="sl-rung-n">{String(i + 1).padStart(2, "0")}</span><span class="sl-rung-l">{r.label}</span></li>
-            ))}
-          </ol>
-        </div>
-      )}
+      <div class="sl-body">
+        {s.eyebrow && <p class="sl-eyebrow">{s.eyebrow}</p>}
 
-      {s.key === "proof" && (
-        <div class="sl-body">
-          <p class="sl-eyebrow">{s.eyebrow}</p>
-          <p class="sl-stat">{deck.proof.stat}</p>
-          <p class="sl-stat-label">{deck.proof.label}</p>
-        </div>
-      )}
-
-      {s.key === "ask" && (
-        <div class="sl-body">
-          <p class="sl-eyebrow">{s.eyebrow}</p>
-          <h2 class="sl-date" data-ask-date>{t("present.comingSoon")}</h2>
-          <p class="sl-where" data-ask-where></p>
-          <p class="sl-expect" data-ask-expect>{deck.askFallback}</p>
-          <span class="sl-join">{t("present.joinCta")}</span>
-        </div>
-      )}
-
-      {s.key === "join" && (
-        <div class="sl-body sl-join-grid">
-          <div class="sl-qr" data-qr={deck.joinUrl} role="img" aria-label={`QR code: ${deck.joinUrlLabel}`}></div>
-          <div>
-            <p class="sl-eyebrow">{s.eyebrow}</p>
-            <p class="sl-url">{deck.joinUrlLabel}</p>
-            <p class="sl-join-date" data-join-date>{t("present.comingSoon")}</p>
+        {s.layout === "session" && (
+          <div class="sl-session">
+            <p class="sl-date" data-ask-date>{t("present.comingSoon")}</p>
+            <p class="sl-where" data-ask-where></p>
+            <p class="sl-expect" data-ask-expect></p>
           </div>
+        )}
+
+        {s.layout === "qr" ? (
+          <div class="sl-qr-grid">
+            <div class="sl-qr" data-qr={s.url} role="img" aria-label={`${t("present.qr")}: ${s.url}`}></div>
+            <div class="sl-md">
+              <Fragment set:html={s.html} />
+              {s.next && <p class="sl-next" data-join-date></p>}
+            </div>
+          </div>
+        ) : (
+          <div class="sl-md" set:html={s.html} />
+        )}
+      </div>
+
+      {s.layout === "cover" && s.partners && (
+        <div class="sl-rail">
+          {partners.partners.map((p) => <img src={u(p.src)} alt={p.alt} width={p.width} height={p.height} class="sl-partner" />)}
         </div>
       )}
 
-      {(s.bg === "cover" || s.bg === "navy" || s.bg === "ink") && (
+      {dark(s.bg) && (
         <img class="sl-logo" src={u("/assets/logo-lockup-white.png")} alt="The Upskilling Labs" width="384" height="144" />
       )}
     </section>
@@ -93,18 +75,20 @@ const slides = deck.slides;
   import qrcode from "qrcode-generator";
   import { nextSession, formatSession } from "../lib/schedule";
 
-  // Slides 5 and 6: the next upcoming session, never stale.
+  // The next upcoming session, resolved at view time, so a slide never shows a date that has passed.
   const s = nextSession();
   if (s) {
     const f = formatSession(s);
+    document.querySelectorAll<HTMLElement>(".L-session").forEach((el) => el.classList.add("has-session"));
     document.querySelectorAll<HTMLElement>("[data-ask-date]").forEach((el) => (el.textContent = f.day));
     document.querySelectorAll<HTMLElement>("[data-ask-where]").forEach((el) => (el.textContent = `${f.time} · ${s.location}`));
     document.querySelectorAll<HTMLElement>("[data-ask-expect]").forEach((el) => (el.textContent = s.expect));
     document.querySelectorAll<HTMLElement>("[data-join-date]").forEach((el) => (el.textContent = `${s.title} · ${f.day}, ${f.time}`));
   }
 
-  // QR, drawn as one SVG path in ink on white (scans reliably on paper).
+  // QR, drawn as one SVG path in ink on white (scans reliably on paper and on a projector).
   document.querySelectorAll<HTMLElement>("[data-qr]").forEach((el) => {
+    if (el.firstChild) return;
     const qr = qrcode(0, "M");
     qr.addData(el.dataset.qr!);
     qr.make();

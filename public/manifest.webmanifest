@@ -1,11 +1,11 @@
 {
-  "name": "Ambassador Guide · The Upskilling Labs",
-  "short_name": "Ambassadors",
-  "description": "Get ready to represent The Labs.",
-  "start_url": "./account/guide/",
+  "name": "Presentations · The Upskilling Labs",
+  "short_name": "Presentations",
+  "description": "Every deck The Labs presents.",
+  "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#F6F4EF",
+  "background_color": "#00141B",
   "theme_color": "#00141B",
   "icons": [
     { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },

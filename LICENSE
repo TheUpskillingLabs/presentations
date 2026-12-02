@@ -2,23 +2,23 @@ Copyright (c) 2026 The Upskilling Labs, Inc.
 
 This repository has two parts.
 
-1. The playbook: CC BY 4.0.
-   The ambassador playbook content in content/steps/, content/scenarios/,
-   content/faq/, content/site/deck.json and content/site/story.json is
-   licensed under the Creative Commons Attribution 4.0 International License
-   (https://creativecommons.org/licenses/by/4.0/). See content/LICENSE.md.
-   CC BY 4.0 grants no trademark rights.
+1. The ambassador talk: CC BY 4.0.
+   The talk in content/decks/ambassador-talk.md (formerly
+   content/site/deck.json) is licensed under the Creative Commons
+   Attribution 4.0 International License
+   (https://creativecommons.org/licenses/by/4.0/). Credit "The Upskilling
+   Labs" and link to the source. CC BY 4.0 grants no trademark rights. The
+   rest of the ambassador playbook is kept on the archive/site-rework branch
+   under the same license.
 
 2. Everything else: all rights reserved.
-   The site's code, its other written content, its designs, the pin and
-   button artwork, and The Upskilling Labs' name and marks are proprietary.
+   The site's code, the other decks and written content, its designs, and The Upskilling Labs' name and marks are proprietary.
    No license is granted to copy, modify, publish, distribute, sublicense,
    or sell them without prior written permission from The Upskilling Labs,
    Inc.
 
 Third-party components included here remain under their own licenses:
-three.js (bundled in public/join/pin3d.js, MIT; its notice is kept in that
-file), the Geologica typeface (SIL Open Font License), and the npm
+the Geologica typeface (SIL Open Font License), and the npm
 dependencies listed in package.json. Partner logos in public/assets/ belong
 to their owners and are used with permission.
 

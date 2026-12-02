@@ -1,10 +1,10 @@
 /* Service worker — generated at build time by src/integrations/offline.mjs.
-   Precaches every page and the boilerplate deck so they load
-   in airplane mode after one visit. Navigation: network first (fresh copy
+   Precaches the catalogue and every deck's presenter page so a deck
+   loads in airplane mode after one visit. Navigation: network first (fresh copy
    when online), cache fallback. Assets: cache first. */
 const CACHE = "__CACHE_NAME__";
 const PRECACHE = __PRECACHE__;
-const BASE = "__BASE__"; // "" at the root, "/ambassadors" on GitHub Pages
+const BASE = "__BASE__"; // "" at the root
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
@@ -21,7 +21,7 @@ self.addEventListener("activate", (event) => {
 });
 
 function pageKey(url) {
-  // /present?short and /present/ share one cached document; the query is
+  // /<deck>/?short and /<deck>/ share one cached document; the query is
   // read client-side. Directory-format pages are cached with a trailing slash.
   let p = url.pathname;
   if (!p.endsWith("/") && !p.includes(".")) p += "/";
@@ -45,7 +45,7 @@ self.addEventListener("fetch", (event) => {
           return res;
         })
         .catch(() =>
-          caches.match(pageKey(url)).then((hit) => hit || caches.match(BASE + "/account/offline/"))
+          caches.match(pageKey(url)).then((hit) => hit || caches.match(BASE + "/"))
         )
     );
     return;

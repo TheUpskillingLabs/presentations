@@ -1,7 +1,7 @@
-/* ════ /present — the deck. Slides are authored at 1920×1080 and scaled to
+/* ════ /<deck>/ — a deck. Slides are authored at 1920×1080 and scaled to
    fit by src/scripts/deck.ts. Geologica only; flush left; no emoji, no
-   text shadows. Backgrounds by type: cover gradient + grain (title),
-   flat ink / navy (subsection), paper #F6F4EF (body). ════ */
+   text shadows. Backgrounds: cover (pooled gradient + grain), ink,
+   navy and paper #F6F4EF. Layouts are classed L-<name>. ════ */
 
 html, body.deck { height: 100%; background: #000; overflow: hidden; }
 body.deck { color: var(--od1); user-select: none; -webkit-user-select: none; }
@@ -18,57 +18,122 @@ body.deck { color: var(--od1); user-select: none; -webkit-user-select: none; }
 }
 .slide.current { opacity: 1; visibility: visible; transition: opacity 0.25s ease; }
 
-.bg-cover { background: var(--cover); color: var(--od1); }
+/* Backgrounds. The cover pools teal top-right and keeps the bottom-left
+   ink, so the lockup always sits on ink, never on teal. */
+.bg-cover {
+  color: var(--od1);
+  background:
+    radial-gradient(90% 70% at 100% 0%, rgba(0, 148, 160, 0.5) 0%, transparent 58%),
+    radial-gradient(70% 60% at 82% 88%, rgba(0, 95, 104, 0.55) 0%, transparent 60%),
+    radial-gradient(60% 50% at 0% 100%, var(--ink) 0%, transparent 70%),
+    linear-gradient(200deg, var(--forest) -20%, var(--navy) 45%, var(--ink) 100%);
+}
+.bg-cover::before { content: ""; position: absolute; inset: 0; background-image: var(--grain); background-size: 220px; opacity: 0.18; mix-blend-mode: overlay; pointer-events: none; }
 .bg-navy { background: var(--navy); color: var(--od1); }
 .bg-ink { background: var(--ink); color: var(--od1); }
 .bg-paper { background: var(--paper); color: var(--ink); }
 
-.sl-body { position: absolute; left: 144px; right: 144px; top: 152px; }
+/* ── the frame every layout shares: 144px margins, 8px baseline ── */
+.sl-body { position: absolute; left: 144px; right: 144px; top: 144px; bottom: 216px; z-index: 2; }
 .sl-eyebrow { font-weight: 600; font-size: 32px; line-height: 40px; letter-spacing: 0.12em; text-transform: uppercase; margin-bottom: 40px; }
 .bg-cover .sl-eyebrow, .bg-ink .sl-eyebrow, .bg-navy .sl-eyebrow { color: var(--teal); }
 .bg-paper .sl-eyebrow { color: var(--teal-deep); }
 
-/* white lockup: dark slides only, bottom-left, ~48px tall */
-.sl-logo { position: absolute; left: 144px; bottom: 72px; height: 48px; width: auto; }
-.sl-ph { position: absolute; top: 56px; left: 144px; font-size: 20px; font-weight: 600; letter-spacing: 0.08em; opacity: 0.6; }
+/* white lockup: dark slides only, bottom-left, 48px tall */
+.sl-logo { position: absolute; left: 144px; bottom: 72px; height: 48px; width: auto; z-index: 2; }
+.sl-ph { position: absolute; top: 56px; left: 144px; font-size: 20px; font-weight: 600; letter-spacing: 0.08em; opacity: 0.6; z-index: 2; }
 
-/* 1 — opening question */
-.sl-question { font-weight: 700; font-size: 112px; line-height: 120px; letter-spacing: -0.035em; max-width: 1500px; }
-.sl-rail { position: absolute; left: 144px; right: 144px; bottom: 56px; height: 80px; display: flex; align-items: center; justify-content: flex-end; gap: 64px; border-top: 1px solid var(--rule-d); padding-top: 24px; box-sizing: content-box; }
+/* Markdown inside a slide. One measure for running text: about ten words. */
+.sl-md h1 { font-weight: 700; font-size: 112px; line-height: 120px; letter-spacing: -0.035em; max-width: 1560px; }
+.sl-md h2 { font-weight: 700; font-size: 76px; line-height: 88px; letter-spacing: -0.03em; max-width: 1480px; }
+.sl-md h3 { font-weight: 600; font-size: 48px; line-height: 56px; letter-spacing: -0.02em; max-width: 1320px; }
+.sl-md p, .sl-md li { font-size: 44px; line-height: 60px; letter-spacing: -0.01em; max-width: 1320px; }
+.sl-md :is(h1, h2, h3) + :is(p, ul, ol, h3) { margin-top: 48px; }
+.sl-md p + p, .sl-md p + :is(ul, ol), .sl-md :is(ul, ol) + p { margin-top: 32px; }
+.sl-md strong { font-weight: 700; }
+.sl-md a { color: inherit; text-decoration: underline; text-underline-offset: 0.12em; text-decoration-thickness: 3px; }
+.sl-md ul, .sl-md ol { padding: 0; list-style: none; }
+.sl-md ul li { position: relative; padding-left: 56px; }
+.sl-md ul li + li, .sl-md ol li + li { margin-top: 24px; }
+.sl-md ul li::before { content: ""; position: absolute; left: 0; top: 28px; width: 24px; height: 4px; background: currentColor; opacity: 0.5; }
+.bg-paper .sl-md ul li::before { background: var(--teal-deep); opacity: 1; }
+.sl-md ol { counter-reset: n; }
+.sl-md ol li { counter-increment: n; position: relative; padding-left: 80px; }
+.sl-md ol li::before { content: counter(n, decimal-leading-zero); position: absolute; left: 0; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--teal-deep); }
+:is(.bg-cover, .bg-ink, .bg-navy) .sl-md ol li::before { color: var(--teal); }
+.bg-paper .sl-md p, .bg-paper .sl-md li { color: var(--charcoal); }
+.sl-md img { max-height: 560px; width: auto; border-radius: var(--r); }
+
+/* cover: the title */
+.L-cover .sl-body { top: 216px; }
+.L-cover .sl-md h1 { font-size: 128px; line-height: 136px; letter-spacing: -0.04em; max-width: 1500px; }
+.L-cover .sl-md h1 + p { margin-top: 48px; color: var(--od2); max-width: 1200px; }
+.sl-rail { position: absolute; left: 640px; right: 144px; bottom: 56px; height: 80px; z-index: 2; display: flex; align-items: center; justify-content: flex-end; gap: 64px; border-top: 1px solid var(--rule-d); padding-top: 24px; box-sizing: content-box; }
 .sl-partner { height: 56px; width: auto; opacity: 0.85; }
 
-/* 2 — your story: approved photo, grayscale + cover tint, no text */
+/* section: a divider between parts */
+.L-section .sl-body { top: 360px; }
+.L-section .sl-md :is(h1, h2) { font-size: 112px; line-height: 120px; letter-spacing: -0.035em; }
+.L-section .sl-md p { color: var(--od2); }
+
+/* statement: one big sentence */
+.L-statement .sl-body { top: 216px; }
+.L-statement .sl-md :is(h1, h2) { font-size: 96px; line-height: 104px; letter-spacing: -0.035em; max-width: 1560px; }
+
+/* steps: an ordered list read as a row (the ladder) */
+.L-steps .sl-md ol { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 24px; margin-top: 96px; }
+.L-steps .sl-md ol li { margin: 0; padding: 24px 0 0; border-top: 4px solid currentColor; display: flex; flex-direction: column; gap: 12px; font-weight: 600; font-size: 40px; line-height: 48px; letter-spacing: -0.02em; }
+.L-steps.bg-paper .sl-md ol li { color: var(--ink); border-top-color: var(--ink); }
+.L-steps .sl-md ol li:first-child { border-top-color: var(--teal-deep); }
+.L-steps .sl-md ol li::before { position: static; font-size: 28px; line-height: 32px; }
+
+/* stat: one number and what it means */
+.L-stat .sl-md h1 { font-size: 320px; line-height: 300px; letter-spacing: -0.05em; color: var(--teal-deep); margin-top: 24px; }
+:is(.bg-cover, .bg-ink, .bg-navy).L-stat .sl-md h1 { color: var(--teal); }
+.L-stat .sl-md h1 + p { margin-top: 48px; font-weight: 600; font-size: 64px; line-height: 76px; letter-spacing: -0.02em; max-width: 1400px; color: inherit; }
+
+/* quote: someone's words and who said it */
+.L-quote .sl-body { top: 216px; }
+.L-quote blockquote { border-top: 6px solid var(--teal); padding-top: 48px; max-width: 1560px; }
+.L-quote.bg-paper blockquote { border-top-color: var(--teal-deep); }
+.L-quote blockquote p { font-weight: 700; font-size: 76px; line-height: 92px; letter-spacing: -0.03em; max-width: 1560px; color: inherit; }
+.L-quote blockquote + p { margin-top: 48px; font-size: 36px; line-height: 48px; color: var(--od2); }
+.L-quote.bg-paper blockquote + p { color: var(--meta); }
+
+/* image: a full-bleed photo, grayscale under the brand tint */
 .sl-photo { position: absolute; inset: 0; background-size: cover; background-position: center; filter: grayscale(1); }
-.bg-navy::after { content: ""; position: absolute; inset: 0; z-index: 1; background:
-  radial-gradient(120% 80% at 0% 100%, rgba(0, 148, 160, 0.5) 0%, transparent 56%),
-  linear-gradient(160deg, rgba(0, 20, 27, 0.78) 0%, rgba(3, 35, 42, 0.7) 55%, rgba(0, 95, 104, 0.62) 120%); }
-.sl-logo, .sl-ph { z-index: 2; }
+.L-image::after { content: ""; position: absolute; inset: 0; z-index: 1; background:
+  radial-gradient(120% 80% at 100% 0%, rgba(0, 148, 160, 0.45) 0%, transparent 56%),
+  linear-gradient(200deg, rgba(0, 95, 104, 0.6) -20%, rgba(3, 35, 42, 0.72) 50%, rgba(0, 20, 27, 0.86) 100%); }
+.L-image.bg-paper::after { display: none; }
+.L-image .sl-body { top: auto; bottom: 216px; }
 
-/* 3 — what The Labs is */
-.sl-sentence { font-weight: 700; font-size: 76px; line-height: 88px; letter-spacing: -0.03em; max-width: 1480px; }
-.sl-ladder { list-style: none; padding: 0; margin: 96px 0 0; display: grid; grid-template-columns: repeat(5, 1fr); gap: 24px; }
-.sl-ladder li { border-top: 4px solid var(--ink); padding-top: 24px; display: flex; flex-direction: column; gap: 12px; }
-.sl-ladder li:first-child { border-top-color: var(--teal-deep); }
-.sl-rung-n { font-weight: 700; font-size: 28px; color: var(--teal-deep); font-variant-numeric: tabular-nums; }
-.sl-rung-l { font-weight: 600; font-size: 40px; line-height: 48px; letter-spacing: -0.02em; color: var(--ink); }
+/* split: words on the left, a photo filling the right half */
+.sl-side { position: absolute; top: 0; right: 0; bottom: 0; width: 864px; background-size: cover; background-position: center; z-index: 1; }
+.L-split .sl-body { right: 1008px; }
+.L-split .sl-md h2 { font-size: 64px; line-height: 76px; }
+.L-split .sl-md p, .L-split .sl-md li { font-size: 40px; line-height: 56px; }
+.L-split .sl-logo { z-index: 2; }
 
-/* 4 — proof */
-.sl-stat { font-weight: 700; font-size: 320px; line-height: 300px; letter-spacing: -0.05em; color: var(--teal-deep); margin-top: 24px; }
-.sl-stat-label { font-weight: 600; font-size: 64px; line-height: 76px; letter-spacing: -0.02em; color: var(--ink); max-width: 1400px; margin-top: 48px; }
-
-/* 5 — the ask */
-.sl-date { font-weight: 700; font-size: 120px; line-height: 128px; letter-spacing: -0.04em; }
-.sl-where { font-size: 48px; line-height: 60px; color: var(--od2); margin-top: 24px; }
-.sl-expect { font-size: 44px; line-height: 60px; color: var(--od1); margin-top: 48px; max-width: 1400px; }
-/* Words on a projected slide, not a control: a red rule over the line, never a filled box. */
-.sl-join { display: inline-block; margin-top: 64px; color: var(--od1); font-weight: 700; font-size: 56px; line-height: 64px; letter-spacing: -0.02em; border-top: 6px solid var(--red); padding-top: 24px; }
-
-/* 6 — join: large QR on paper */
-.sl-join-grid { display: grid; grid-template-columns: 640px 1fr; gap: 112px; align-items: center; top: 180px; }
+/* qr: a big code on paper, the address beside it */
+.sl-qr-grid { display: grid; grid-template-columns: 640px 1fr; gap: 112px; align-items: center; margin-top: 40px; }
 .sl-qr { width: 640px; height: 640px; background: #fff; border-radius: var(--r); overflow: hidden; }
 .sl-qr svg { display: block; width: 100%; height: 100%; }
-.sl-url { font-weight: 700; font-size: 84px; line-height: 96px; letter-spacing: -0.03em; color: var(--ink); overflow-wrap: anywhere; }
-.sl-join-date { font-size: 44px; line-height: 56px; color: var(--charcoal); margin-top: 40px; }
+.L-qr .sl-md :is(h1, h2) { font-size: 84px; line-height: 96px; letter-spacing: -0.03em; overflow-wrap: anywhere; }
+.sl-next { font-size: 44px; line-height: 56px; color: var(--charcoal); margin-top: 40px; }
+:is(.bg-cover, .bg-ink, .bg-navy) .sl-next { color: var(--od2); }
+
+/* session: the next date from data/schedule.json, then the ask */
+.sl-date { font-weight: 700; font-size: 120px; line-height: 128px; letter-spacing: -0.04em; }
+.sl-where { font-size: 48px; line-height: 60px; color: var(--od2); margin-top: 24px; }
+.bg-paper .sl-where { color: var(--meta); }
+.sl-expect { font-size: 44px; line-height: 60px; margin-top: 48px; max-width: 1320px; }
+.sl-expect:empty, .sl-where:empty { display: none; }
+.L-session .sl-session + .sl-md { margin-top: 64px; }
+/* Every line but the last is the fallback for when no session is coming up. */
+.L-session.has-session .sl-md > :not(:last-child) { display: none; }
+/* Words on a projected slide, not a control: a red rule over the line, never a filled box. */
+.L-session .sl-md > p:last-child { display: inline-block; font-weight: 700; font-size: 56px; line-height: 64px; letter-spacing: -0.02em; border-top: 6px solid var(--red); padding-top: 24px; color: inherit; }
 
 /* ── on-screen controls (auto-hide) ── */
 .controls {

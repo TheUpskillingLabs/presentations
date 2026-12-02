@@ -1,0 +1,92 @@
+---
+/* /<deck>/print/ — every slide on its own page, for Save as PDF or a
+   handout. The browser's print dialog does the export; each slide prints
+   as one 1920×1080 page with no margins. ?notes prints the speaker notes
+   under each slide instead. */
+import "@fontsource-variable/geologica/wght.css";
+import "../../styles/colors_and_type.css";
+import "../../styles/system.css";
+import "../../styles/deck.css";
+import "../../styles/print.css";
+import Slides from "../../components/Slides.astro";
+import { u } from "../../lib/url";
+import { t } from "../../lib/i18n";
+import { allDecks, slidesOf, type Deck } from "../../lib/decks";
+
+export async function getStaticPaths() {
+  const decks = (await allDecks()).filter((d) => !d.data.href);
+  return decks.map((deck) => ({ params: { slug: deck.id }, props: { deck } }));
+}
+
+const { deck } = Astro.props as { deck: Deck };
+const slides = slidesOf(deck);
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{deck.data.title} · {t("print.title")} · {t("siteName")}</title>
+    <meta name="robots" content="noindex, nofollow" />
+    <link rel="icon" href={u("/favicon.png")} type="image/png" />
+  </head>
+  <body class="print-view">
+    <header class="pv-bar on-dark">
+      <a class="pv-back" href={u("/")}>← {t("catalogue.title")}</a>
+      <h1 class="pv-title">{deck.data.title}</h1>
+      <div class="pv-actions">
+        <a class="btn btn-ghost btn-sm" href="?notes" data-with-notes>{t("print.withNotes")}</a>
+        <a class="btn btn-ghost btn-sm" href="?" data-without-notes hidden>{t("print.withoutNotes")}</a>
+        <button class="btn btn-white btn-sm" type="button" data-print>{t("print.save")}</button>
+      </div>
+      <p class="pv-help">{t("print.help")}</p>
+    </header>
+    <main class="pv-pages" data-pages>
+      <Slides slides={slides} placeholder={deck.data.placeholder} first={false} />
+    </main>
+
+    <script>
+      const pages = document.querySelector<HTMLElement>("[data-pages]")!;
+      const notes = new URLSearchParams(location.search).has("notes");
+      document.body.classList.toggle("with-notes", notes);
+      document.querySelector<HTMLElement>("[data-with-notes]")!.hidden = notes;
+      document.querySelector<HTMLElement>("[data-without-notes]")!.hidden = !notes;
+
+      // Wrap each slide in a page; with ?notes, the notes go under it.
+      pages.querySelectorAll<HTMLElement>(".slide").forEach((slide) => {
+        const page = document.createElement("div");
+        page.className = "pv-page";
+        const frame = document.createElement("div");
+        frame.className = "pv-frame";
+        slide.replaceWith(page);
+        frame.appendChild(slide);
+        page.appendChild(frame);
+        if (notes && (slide.dataset.notes || slide.dataset.cue)) {
+          const p = document.createElement("div");
+          p.className = "pv-notes";
+          p.innerHTML = `<p class="pv-n">${slide.dataset.n}</p>${slide.dataset.cue ? `<p class="pv-cue"></p>` : ""}<p class="pv-text"></p>`;
+          if (slide.dataset.cue) p.querySelector<HTMLElement>(".pv-cue")!.textContent = slide.dataset.cue;
+          p.querySelector<HTMLElement>(".pv-text")!.textContent = slide.dataset.notes ?? "";
+          page.appendChild(p);
+        }
+      });
+
+      // On screen, scale each 1920×1080 slide to the page width.
+      const fit = () => {
+        pages.querySelectorAll<HTMLElement>(".pv-frame").forEach((f) => {
+          const k = f.clientWidth / 1920;
+          (f.firstElementChild as HTMLElement).style.transform = `scale(${k})`;
+        });
+      };
+      new ResizeObserver(fit).observe(pages);
+      // In print, a plain slide is a full 1920×1080 page; with notes, it's 7.5in (720px) wide on a letter page.
+      window.addEventListener("beforeprint", () =>
+        pages.querySelectorAll<HTMLElement>(".pv-frame > .slide").forEach((s) => (s.style.transform = notes ? `scale(${720 / 1920})` : "")),
+      );
+      window.addEventListener("afterprint", fit);
+      fit();
+
+      document.querySelector("[data-print]")!.addEventListener("click", () => window.print());
+    </script>
+  </body>
+</html>
